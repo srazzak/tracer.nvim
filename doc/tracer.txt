@@ -1,0 +1,217 @@
+*tracer.txt*  Scope-aware identifier highlighting using Tree-sitter
+
+Author:  srazzak
+License: MIT License
+Repository: https://github.com/srazzak/tracer.nvim
+
+==============================================================================
+INTRODUCTION                                            *tracer-introduction*
+
+tracer.nvim is a Neovim plugin that intelligently highlights all occurrences
+of the identifier under your cursor within its enclosing scope, while dimming
+lines that don't contain the token.
+
+Features: ~
+    - Scope-aware highlighting: Only highlights tokens within the current scope
+      (function, loop, block, etc.)
+    - Tree-sitter powered: Uses Tree-sitter for accurate syntax understanding
+    - Automatic updates: Highlights update as you move your cursor
+    - Minimal visual clutter: Dims irrelevant lines to focus on the token
+    - Multi-language support: Works with any language that has Tree-sitter
+      support
+
+Requirements: ~
+    - Neovim >= 0.9.0
+    - Tree-sitter parser installed for your language
+      (`:TSInstall <language>`)
+
+==============================================================================
+INSTALLATION                                            *tracer-installation*
+
+Using lazy.nvim: ~
+>
+    {
+      "srazzak/tracer.nvim",
+      opts = {
+        keymaps = {
+          toggle = "<leader>tt",
+        },
+        highlights = {
+          match = {
+            bg = "#3c3836",
+          },
+          dim = {
+            fg = "#665c54",
+          },
+        },
+      },
+    }
+<
+
+Using packer.nvim: ~
+>
+    use {
+      "yourusername/tracer.nvim",
+      config = function()
+        require("tracer").setup({
+          -- Your configuration here
+        })
+      end
+    }
+<
+
+==============================================================================
+USAGE                                                      *tracer-usage*
+
+Commands: ~
+    *:TracerToggle*     Toggle highlight mode on/off
+    *:TracerEnable*     Enable highlight mode
+    *:TracerDisable*    Disable highlight mode
+
+Default Keymaps: ~
+    `<leader>tt`    Toggle Tracer (works globally)
+    `m`             Jump to next match (only when Tracer is active)
+    `M`             Jump to previous match (only when Tracer is active)
+
+Workflow: ~
+    1. Press `<leader>tt` to enable Tracer mode
+    2. Move your cursor over any variable, function name, or identifier
+    3. All occurrences within the current scope are highlighted
+    4. Lines without the token are dimmed
+    5. Press `m` to jump to the next match, `M` for previous
+    6. Move to a different identifier to highlight it instead
+    7. Press `<leader>tt` again to disable Tracer
+
+==============================================================================
+CONFIGURATION                                          *tracer-configuration*
+
+Full Configuration Example: ~
+>
+    require("tracer").setup({
+      keymaps = {
+        toggle = "<leader>tt",
+        next_match = "m",
+        previous_match = "M",
+      },
+      
+      highlights = {
+        match = {
+          bg = "#4c4c4c",               -- Darker background
+          -- Or use foreground: fg = "#ffffff"
+        },
+        dim = {
+          fg = "#555555",               -- More subtle dimming
+        },
+      },
+      
+      -- Customize which node types are considered "scopes"
+      scope_types = {
+        lua = {
+          "function_definition",
+          "for_statement",
+          "while_statement",
+          "chunk",
+        },
+        -- Add more languages as needed
+      },
+      
+      -- Customize which node types are identifiers
+      identifier_types = {
+        default = { "identifier", "variable_name" },
+      },
+      
+      priority = {
+        match = 200,                    -- Extmark priority for matches
+        dim = 50,                       -- Extmark priority for dimming
+      },
+    })
+<
+
+Customizing Highlight Colors: ~
+    You can also customize highlights via your colorscheme or init.lua:
+>
+    vim.api.nvim_set_hl(0, "TracerMatch", { bg = "#2d3743" })
+    vim.api.nvim_set_hl(0, "TracerDim", { fg = "#4a4a4a" })
+<
+
+Language-Specific Scopes: ~
+    Tracer comes with sensible defaults for common languages, but you can
+    override them:
+>
+    require("tracer").setup({
+      scope_types = {
+        python = {
+          "function_definition",
+          "class_definition",
+          "for_statement",
+          "if_statement",
+        },
+        rust = {
+          "function_item",
+          "impl_item",
+          "block",
+        },
+      },
+    })
+<
+    To see what node types are available for your language, use
+    `:InspectTree` (requires nvim-treesitter).
+
+==============================================================================
+HOW IT WORKS                                            *tracer-how-it-works*
+
+1. **Identifier Detection**: Uses Tree-sitter to identify the token under your
+    cursor
+
+2. **Scope Finding**: Traverses up the syntax tree to find the enclosing scope
+    (function, loop, etc.)
+
+3. **Token Matching**: Queries Tree-sitter for all matching identifiers within
+    the scope
+
+4. **Highlighting**: Uses extmarks to highlight matches and dim non-matching
+    lines
+
+==============================================================================
+TROUBLESHOOTING                                    *tracer-troubleshooting*
+
+"Tree-sitter not available for this buffer" ~
+    Make sure you have the Tree-sitter parser installed for your language:
+>
+    :TSInstall <language>
+<
+
+Highlights don't appear ~
+    1. Check that the file has a recognized filetype: `:set filetype?`
+    2. Ensure Tree-sitter is working: `:InspectTree`
+    3. Verify your cursor is on an identifier (not whitespace or operators)
+
+Colors look wrong ~
+    Adjust the highlight colors in your config to match your colorscheme:
+>
+    highlights = {
+      match = { bg = "#your-color" },
+      dim = { fg = "#your-color" },
+    }
+<
+
+==============================================================================
+LUA API                                                    *tracer-lua-api*
+
+Main module functions (require("tracer")):
+
+setup(opts) ~
+    Initialize tracer.nvim with configuration options. See
+    |tracer-configuration| for available options.
+
+enable() ~
+    Enable tracer mode for the current buffer.
+
+disable() ~
+    Disable tracer mode for the current buffer.
+
+toggle() ~
+    Toggle tracer mode on/off for the current buffer.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
