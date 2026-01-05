@@ -31,7 +31,7 @@ When you enable Tracer and place your cursor on a variable, it will:
   opts = {
     -- Default configuration (can be omitted)
     keymaps = {
-      toggle = "<leader>th",      -- Toggle Tracer
+      toggle = "<leader>tt",      -- Toggle Tracer
     },
     highlights = {
       match = {
@@ -78,7 +78,7 @@ use {
 2. Move your cursor over any variable, function name, or identifier
 5. Press `m` to jump to the next match, `M` for previous
 6. Move to a different identifier to highlight it instead
-7. Press `<leader>th` again to disable Tracer
+7. Press `<leader>tt` again to disable Tracer
 
 ## Configuration
 
