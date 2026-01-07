@@ -2,12 +2,10 @@
 
 A Neovim plugin that intelligently highlights all occurrences of the identifier under your cursor within its enclosing scope, while dimming lines that don't contain the token.
 
-## Demo
-
-When you enable Tracer and place your cursor on a variable, it will:
-1. Highlight all occurrences of that variable within the current scope
-2. Dim lines in the scope that don't use that variable
-3. Update automatically as you move to different identifiers
+Key features:
+* Highlight all occurrences of that variable within the current scope
+* Dim lines in the scope that don't use that variable
+* Update automatically as you move to different identifiers
 
 ## Installation
 
